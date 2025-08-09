@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roulette Probability Calculator</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .number-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        input[type="number"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            width: 80px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .numbers-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+            min-height: 50px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border: 2px dashed #ddd;
+        }
+        
+        .number-tag {
+            background-color: #007bff;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            display: inline-block;
+            position: relative;
+        }
+        
+        .number-tag .remove {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .results-section {
+            margin-top: 30px;
+        }
+        
+        .plot-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .plot-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .strategy-card {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            border-left: 4px solid #007bff;
+        }
+        
+        .strategy-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: capitalize;
+        }
+        
+        .strategy-prob {
+            font-size: 20px;
+            color: #28a745;
+            margin-bottom: 5px;
+        }
+        
+        .strategy-ev {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .positive-ev {
+            color: #28a745;
+        }
+        
+        .negative-ev {
+            color: #dc3545;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .error {
+            color: #dc3545;
+            background-color: #f8d7da;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .success {
+            color: #155724;
+            background-color: #d4edda;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎰 Roulette Probability Calculator</h1>
+        
+        <div class="input-section">
+            <h3>Roulette Number Input</h3>
+            <div class="number-input">
+                <input type="number" id="numberInput" min="0" max="36" placeholder="0-36">
+                <button onclick="addNumber()">Add</button>
+                <button onclick="clearNumbers()">Clear All</button>
+                <button onclick="calculateProbabilities()" id="calculateBtn" disabled>Calculate Probability</button>
+            </div>
+            
+            <div class="numbers-display" id="numbersDisplay">
+                <span style="color: #999;">Entered numbers will appear here...</span>
+            </div>
+        </div>
+        
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <h3>📊 Calculation Results</h3>
+            <div id="stats" class="stats"></div>
+            <div id="strategyAnalysis" class="strategy-grid"></div>
+            <div class="plot-container" id="plotContainer"></div>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            Calculating...
+        </div>
+        
+        <div id="message"></div>
+    </div>
+
+    <script>
+        let numbers = [];
+        
+        function addNumber() {
+            const input = document.getElementById('numberInput');
+            const number = parseInt(input.value);
+            
+            if (number >= 0 && number <= 36) {
+                numbers.push(number);
+                input.value = '';
+                updateDisplay();
+                updateCalculateButton();
+            } else {
+                showMessage('Please enter a number between 0 and 36.', 'error');
+            }
+        }
+        
+        function removeNumber(index) {
+            numbers.splice(index, 1);
+            updateDisplay();
+            updateCalculateButton();
+        }
+        
+        function clearNumbers() {
+            numbers = [];
+            updateDisplay();
+            updateCalculateButton();
+            hideResults();
+        }
+        
+        function updateDisplay() {
+            const display = document.getElementById('numbersDisplay');
+            
+            if (numbers.length === 0) {
+                display.innerHTML = '<span style="color: #999;">Entered numbers will appear here...</span>';
+            } else {
+                display.innerHTML = numbers.map((num, index) => 
+                    `<span class="number-tag">
+                        ${num}
+                        <span class="remove" onclick="removeNumber(${index})">×</span>
+                    </span>`
+                ).join('');
+            }
+        }
+        
+        function updateCalculateButton() {
+            const btn = document.getElementById('calculateBtn');
+            btn.disabled = numbers.length === 0;
+        }
+        
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        function hideResults() {
+            document.getElementById('resultsSection').style.display = 'none';
+        }
+        
+        async function calculateProbabilities() {
+            if (numbers.length === 0) {
+                showMessage('Please enter numbers.', 'error');
+                return;
+            }
+            
+            const loading = document.getElementById('loading');
+            const resultsSection = document.getElementById('resultsSection');
+            
+            loading.style.display = 'block';
+            resultsSection.style.display = 'none';
+            
+            try {
+                const response = await fetch('/roulette/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        numbers: numbers.map(String)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayResults(data);
+                    showMessage('Calculation completed!', 'success');
+                } else {
+                    showMessage(data.error || 'Calculation error occurred.', 'error');
+                }
+            } catch (error) {
+                showMessage('Server connection error.', 'error');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        function displayResults(data) {
+            const statsDiv = document.getElementById('stats');
+            const strategyDiv = document.getElementById('strategyAnalysis');
+            const plotContainer = document.getElementById('plotContainer');
+            
+            // Statistics
+            statsDiv.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${data.total_spins}</div>
+                    <div>Total Spins</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${Math.max(...data.probabilities).toFixed(4)}</div>
+                    <div>Highest Probability</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${Math.min(...data.probabilities).toFixed(4)}</div>
+                    <div>Lowest Probability</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${(1/37).toFixed(4)}</div>
+                    <div>Uniform Probability</div>
+                </div>
+            `;
+            
+            // Strategy analysis
+            const strategies = data.strategy_analysis;
+            strategyDiv.innerHTML = Object.entries(strategies).map(([strategy, data]) => {
+                const evClass = data.expected_value >= 0 ? 'positive-ev' : 'negative-ev';
+                return `
+                    <div class="strategy-card">
+                        <div class="strategy-name">${strategy}</div>
+                        <div class="strategy-prob">${(data.probability * 100).toFixed(2)}%</div>
+                        <div class="strategy-ev ${evClass}">
+                            EV: ${data.expected_value.toFixed(4)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Plot
+            plotContainer.innerHTML = `<img src="data:image/png;base64,${data.plot}" alt="Probability Distribution and Strategy Analysis">`;
+            
+            document.getElementById('resultsSection').style.display = 'block';
+        }
+        
+        // Enter key to add number
+        document.getElementById('numberInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addNumber();
+            }
+        });
+    </script>
+</body>
+</html> 

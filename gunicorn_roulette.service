@@ -1,0 +1,19 @@
+[Unit]
+Description=Roulette Probability Calculator Gunicorn daemon
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/roulette
+Environment="PATH=/var/www/roulette/venv/bin"
+ExecStart=/var/www/roulette/venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 --chdir /var/www/roulette app:app
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=5
+PrivateTmp=true
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target 
